@@ -1,0 +1,42 @@
+services:
+  nginx:
+    image: nginx:1.30.4-alpine
+    container_name: eruin_nginx
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    cap_add:
+      - CHOWN
+      - SETUID
+      - SETGID
+      - NET_BIND_SERVICE
+    ports:
+      - "80:80"
+      - "443:443"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./nginx/conf.d:/etc/nginx/conf.d:ro
+      - ./nginx/ssl:/etc/nginx/ssl:ro
+      - ./nginx/certbot:/var/www/certbot:ro
+      - ./nginx/letsencrypt:/etc/letsencrypt:ro
+      - /data/uploads:/data/uploads:ro
+      - /data/thumbs:/data/thumbs:ro
+      - nginx_logs:/var/log/nginx
+    networks:
+      - bamboo_internal
+      - homevoice
+
+networks:
+  bamboo_internal:
+    external: true
+    name: infra_bamboo_internal
+  homevoice:
+    external: true
+    name: server_default
+
+volumes:
+  nginx_logs:
